@@ -11,7 +11,7 @@ runs:
     - name: Import Secrets from OpenBao
       if: github.ref_name == github.event.repository.default_branch
       id: get_codecov_token
-      uses: hashicorp/vault-action@v3
+      uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
       with:
         # Your OpenBao URL
         url: https://openbao.akeyless.celo-networks-dev.org
