@@ -49,7 +49,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --to=0xc1912fEE45d61C87Cc5EA59DaE31190FFFFf232d
       (required) Address of the receiver
@@ -119,7 +119,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --to=0xc1912fEE45d61C87Cc5EA59DaE31190FFFFf232d
       (required) Address of the receiver
@@ -189,7 +189,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --to=0xc1912fEE45d61C87Cc5EA59DaE31190FFFFf232d
       (required) Address of the receiver
@@ -258,7 +258,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --to=0xc1912fEE45d61C87Cc5EA59DaE31190FFFFf232d
       (required) Address of the receiver
@@ -327,7 +327,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --to=0xc1912fEE45d61C87Cc5EA59DaE31190FFFFf232d
       (required) Address of the receiver
@@ -396,7 +396,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --stableToken=<option>
       (required) Name of the stable to be transferred
