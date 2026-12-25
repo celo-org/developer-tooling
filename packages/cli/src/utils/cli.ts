@@ -9,11 +9,14 @@ import humanizeDuration from 'humanize-duration'
 import {
   Abi,
   Address,
+  BaseError,
   ContractEventName,
   DecodeEventLogReturnType,
   decodeEventLog,
+  EstimateGasExecutionError,
   formatEther,
   Hex,
+  RpcRequestError,
 } from 'viem'
 
 const CLIError = Errors.CLIError
@@ -126,6 +129,32 @@ export async function displaySafeTx<const abi extends Abi | undefined = undefine
   }
 }
 
+function explainGasAllowanceError(error: unknown): unknown {
+  if (!(error instanceof BaseError)) {
+    return error
+  }
+
+  const estimationError = error.walk((cause) => cause instanceof EstimateGasExecutionError)
+  if (!(estimationError instanceof EstimateGasExecutionError)) {
+    return error
+  }
+
+  // Match the node's raw estimation error, not a decoded contract revert reason.
+  const rpcError = estimationError.walk((cause) => cause instanceof RpcRequestError)
+  if (
+    !(rpcError instanceof RpcRequestError) ||
+    (rpcError.data !== undefined && rpcError.data !== null) ||
+    !/^gas required exceeds allowance \(\d+\)$/.test(rpcError.details)
+  ) {
+    return error
+  }
+
+  return new BaseError(
+    'Gas estimation exceeded the available allowance. Check that the sender has enough CELO or the selected fee currency to pay transaction fees, and that any configured gas limit is sufficient.',
+    { cause: error }
+  )
+}
+
 export async function displayViemTx<const abi extends Abi | undefined = undefined>(
   name: string,
   hash: Promise<Address>,
@@ -151,8 +180,9 @@ export async function displayViemTx<const abi extends Abi | undefined = undefine
 
     ux.action.stop()
   } catch (e) {
-    ux.action.stop(`failed: ${(e as Error).message}`)
-    throw e
+    const error = explainGasAllowanceError(e)
+    ux.action.stop(`failed: ${(error as Error).message}`)
+    throw error
   }
 }
 
