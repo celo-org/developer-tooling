@@ -88,22 +88,41 @@ jobs:
           git checkout $COMMIT
           cd ../..
           
-          # Create target directory if it doesn't exist
-          mkdir -p ./tooling/libraries-sdks/cli
-          
+          # Stop before changing anything if the docs layout or the generated files are
+          # not what this script expects, instead of opening a misplaced pull-request.
+          CLI_GROUP='.navigation.tabs[] | select(.tab == "Build") | .. | objects | select(.group? == "CLI")'
+          if [ ! -d ./build/tools/libraries-sdks/cli ]; then
+            echo "::error::build/tools/libraries-sdks/cli does not exist in celo-org/docs"
+            exit 1
+          fi
+          if [ "$(jq "[$CLI_GROUP] | length" docs.json)" != "1" ]; then
+            echo "::error::docs.json must have exactly one CLI group under the Build tab"
+            exit 1
+          fi
+          if ! ls ./submodules/developer-tooling/docs/command-line-interface/*.md > /dev/null; then
+            echo "::error::no CLI docs found at $COMMIT"
+            exit 1
+          fi
+
+          # The generated files have no description, so keep the ones written in celo-org/docs.
+          descriptions=$(mktemp -d)
+          for file in ./build/tools/libraries-sdks/cli/*.mdx; do
+            awk 'NR == 1 && $0 == "---" { fm = 1; next } fm && $0 == "---" { exit } fm && /^description:/' "$file" > "$descriptions/$(basename "$file" .mdx)"
+          done
+
           # Remove existing files except index.md and readme files
-          find ./tooling/libraries-sdks/cli -type f \( -name "*.md" -o -name "*.mdx" \) ! -name "index.mdx" ! -name "*readme*" ! -name "*README*" -delete
+          find ./build/tools/libraries-sdks/cli -type f \( -name "*.md" -o -name "*.mdx" \) ! -name "index.mdx" ! -name "*readme*" ! -name "*README*" -delete
           
           # Copy files and rename .md to .mdx
           for file in ./submodules/developer-tooling/docs/command-line-interface/*.md; do
             if [ -f "$file" ]; then
               basename=$(basename "$file" .md)
-              cp "$file" "./tooling/libraries-sdks/cli/${basename}.mdx"
+              cp "$file" "./build/tools/libraries-sdks/cli/${basename}.mdx"
             fi
           done
           
           # Add frontmatter to each command doc file
-          for file in ./tooling/libraries-sdks/cli/*.mdx; do
+          for file in ./build/tools/libraries-sdks/cli/*.mdx; do
             if [ -f "$file" ]; then
               basename=$(basename "$file" .mdx)
               # Skip index file and readme files
@@ -111,10 +130,19 @@ jobs:
                 # Capitalize first letter of command name
                 capitalized=$(echo "$basename" | sed 's/^./\U&/')
                 
+                # Existing page: same description. New page: build one from the
+                # summary line under the heading of the generated file.
+                description=$(cat "$descriptions/$basename" 2>/dev/null || true)
+                if [ -z "$description" ]; then
+                  summary=$(awk '/^=+$/ { found = 1; next } found && NF { if ($0 !~ /^[*#`]/) print; exit }' "$file")
+                  description="description: $(jq -cn --arg d "celocli $basename commands${summary:+: $summary}" '$d')"
+                fi
+
                 # Create temporary file with frontmatter
                 echo "---" > "$file.tmp"
                 echo "title: celocli $basename" >> "$file.tmp"
                 echo "sidebarTitle: \"$capitalized\"" >> "$file.tmp"
+                printf '%s\n' "$description" >> "$file.tmp"
                 echo "---" >> "$file.tmp"
                 echo "" >> "$file.tmp"
                 # Append original content
@@ -126,7 +154,7 @@ jobs:
           done
           
           # Fix USAGE code blocks to have sh syntax highlighting
-          for file in ./tooling/libraries-sdks/cli/*.mdx; do
+          for file in ./build/tools/libraries-sdks/cli/*.mdx; do
             if [ -f "$file" ]; then
               # Replace ``` followed by newline and USAGE with ```sh followed by newline and USAGE
               sed -i '/^```$/{N;s/^```\nUSAGE/```sh\nUSAGE/;}' "$file"
@@ -142,18 +170,18 @@ jobs:
             echo "Found docs.json, updating CLI pages..."
             
             # Create list of existing CLI files (without .mdx extension)
-            echo "Scanning CLI files in ./tooling/libraries-sdks/cli/"
-            ls -la ./tooling/libraries-sdks/cli/
+            echo "Scanning CLI files in ./build/tools/libraries-sdks/cli/"
+            ls -la ./build/tools/libraries-sdks/cli/
             
             # Start with index if it exists
             cli_files=""
-            if [ -f "./tooling/libraries-sdks/cli/index.mdx" ]; then
-              cli_files="\"tooling/libraries-sdks/cli/index\""
+            if [ -f "./build/tools/libraries-sdks/cli/index.mdx" ]; then
+              cli_files="\"build/tools/libraries-sdks/cli/index\""
               echo "Found CLI file: index (added first)"
             fi
             
             # Add all other files (excluding index since we already added it)
-            for file in ./tooling/libraries-sdks/cli/*.mdx; do
+            for file in ./build/tools/libraries-sdks/cli/*.mdx; do
               if [ -f "$file" ]; then
                 basename=$(basename "$file" .mdx)
                 if [ "$basename" != "index" ]; then
@@ -161,7 +189,7 @@ jobs:
                   if [ -n "$cli_files" ]; then
                     cli_files="$cli_files,"
                   fi
-                  cli_files="$cli_files\"tooling/libraries-sdks/cli/$basename\""
+                  cli_files="$cli_files\"build/tools/libraries-sdks/cli/$basename\""
                 fi
               fi
             done
@@ -170,9 +198,7 @@ jobs:
             
             # Use jq to update the CLI pages section in docs.json
             echo "Updating docs.json with jq..."
-            jq --argjson pages "[$cli_files]" '
-              (.navigation.tabs[] | select(.tab == "Tooling") | .groups[] | select(.group == "Libraries & SDKs") | .pages[2] | .pages) = $pages
-            ' docs.json > docs.json.tmp && mv docs.json.tmp docs.json
+            jq --argjson pages "[$cli_files]" "($CLI_GROUP | .pages) = \$pages" docs.json > docs.json.tmp && mv docs.json.tmp docs.json
             
             echo "docs.json updated successfully"
           else
@@ -180,8 +206,8 @@ jobs:
           fi
           
           # Add warning file about generated content (only if it doesn't exist)
-          if [ ! -f "./tooling/libraries-sdks/cli/README.txt" ]; then
-            cat > ./tooling/libraries-sdks/cli/README.txt << 'EOF'
+          if [ ! -f "./build/tools/libraries-sdks/cli/README.txt" ]; then
+            cat > ./build/tools/libraries-sdks/cli/README.txt << 'EOF'
           ⚠️ Do Not Edit These Files Directly
 
           The files in this directory (except for index.mdx) are automatically generated from the celo-org/developer-tooling repository.
@@ -196,7 +222,7 @@ jobs:
 
           git status
           git add submodules/developer-tooling
-          git add tooling/libraries-sdks/cli
+          git add build/tools/libraries-sdks/cli
           git add docs.json
           git commit -m "chore: update developer-tooling submodule"
           git push origin $NEW_BRANCH

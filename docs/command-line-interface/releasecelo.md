@@ -56,7 +56,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --role=<option>
       (required)
@@ -131,7 +131,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -194,7 +194,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -269,7 +269,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -342,7 +342,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -402,7 +402,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -478,7 +478,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -549,7 +549,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -613,7 +613,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --pop=<value>
       ECDSA PoP for signer over contract's account
@@ -686,7 +686,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -751,7 +751,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -817,7 +817,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -884,7 +884,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -984,7 +984,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --to=0xc1912fEE45d61C87Cc5EA59DaE31190FFFFf232d
       (required) Address of the recipient of Mento Dollars transfer
@@ -1050,7 +1050,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet

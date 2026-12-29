@@ -51,7 +51,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --queue-update=<value>
       Queues an update to the commission, which can be applied after the update delay.
@@ -167,7 +167,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -277,7 +277,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --remove
       Remove a validator from the members list
@@ -353,7 +353,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet
@@ -414,7 +414,7 @@ FLAGS
   --ledgerLiveMode
       When set, the 4th postion of the derivation path will be iterated over instead of
       the 5th. This is useful to use same address on you Ledger with celocli as you do on
-      Ledger Live
+      Ledger Wallet
 
   --useLedger
       Set it to use a ledger wallet

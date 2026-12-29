@@ -95,7 +95,7 @@ export abstract class BaseCommand extends Command {
       dependsOn: ['useLedger'],
       default: false,
       description:
-        'When set, the 4th postion of the derivation path will be iterated over instead of the 5th. This is useful to use same address on you Ledger with celocli as you do on Ledger Live',
+        'When set, the 4th postion of the derivation path will be iterated over instead of the 5th. This is useful to use same address on you Ledger with celocli as you do on Ledger Wallet',
     }),
     ledgerCustomAddresses: Flags.string({
       dependsOn: ['useLedger'],
