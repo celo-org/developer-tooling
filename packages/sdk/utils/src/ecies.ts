@@ -176,6 +176,19 @@ export function Encrypt(pubKeyTo: PubKey, plaintext: Uint8Array) {
   return serializedCiphertext
 }
 
+function decryptWithSharedX(px: Uint8Array, symmetricEncrypted: Uint8Array): Uint8Array {
+  // NOTE:
+  // Can't swap to proper hkdf implementation because then there's ALWAYS a mac mismatch
+  // for OLD comments. Maybe we should use a comment version?
+  //
+  // const hash = hkdf(sha256, px, undefined, undefined, 32)
+  const hash = ConcatKDF(Buffer.from(px), 32)
+  // km, ke
+  const encryptionKey = hash.subarray(0, 16)
+  const macKey = sha256.create().update(hash.subarray(16)).digest()
+  return AES128DecryptAndHMAC(Buffer.from(encryptionKey), macKey, symmetricEncrypted)
+}
+
 /**
  * ECIES decrypt
  * @param {Buffer} privKey Ethereum private key, 32 bytes.
@@ -188,18 +201,16 @@ export function Decrypt(privKey: PrivKey, encrypted: Buffer) {
   const symmetricEncrypted = u8(encrypted).slice(UNCOMPRESSED_KEY_LENGTH)
 
   const px = secp256k1.getSharedSecret(privKey, ephemPubKeyEncoded).slice(1)
-  // NOTE:
-  // Can't swap to proper hkdf implementation because then there's ALWAYS a mac mismatch
-  // for OLD comments. Maybe we should use a comment version?
-  //
-  // const hash = hkdf(sha256, px, undefined, undefined, 32)
-  const hash = ConcatKDF(Buffer.from(px), 32)
-  // km, ke
-  const encryptionKey = hash.subarray(0, 16)
-
-  const macKey = sha256.create().update(hash.subarray(16)).digest()
-
-  return AES128DecryptAndHMAC(Buffer.from(encryptionKey), macKey, symmetricEncrypted)
+  try {
+    return decryptWithSharedX(px, symmetricEncrypted)
+  } catch (error) {
+    // @celo/utils 6 and older hashed the shared x coordinate without leading zero bytes.
+    const firstNonZero = px.findIndex((byte) => byte !== 0)
+    if (firstNonZero <= 0) {
+      throw error
+    }
+    return decryptWithSharedX(px.slice(firstNonZero), symmetricEncrypted)
+  }
 }
 
 export const ECIES = {
