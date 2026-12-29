@@ -64,6 +64,57 @@ describe('ECIES', () => {
 
       expect(decrypted).toEqual(plaintext)
     })
+
+    describe('leading-zero shared secret compatibility', () => {
+      const privKey = u8(
+        Buffer.from('1111111111111111111111111111111111111111111111111111111111111111', 'hex')
+      )
+      const wrongPrivKey = u8(
+        Buffer.from('2222222222222222222222222222222222222222222222222222222222222222', 'hex')
+      )
+      // Ephemeral key 0x6d (109) yields shared x = 00efae9a... (1 leading zero byte).
+      const oneZeroV6 = Buffer.from(
+        '0432d31c222f8f6f0ef86f7c98d3a3335ead5bcd32abdd94289fe4d3091aa824bf5f3032f5892156e39ccd3d7915b9e1da2e6dac9e6f26e961118d14b8462e16610102030405060708090a0b0c0d0e0f109965ace7f59fc9bf55a6c2f371a47e2857b167fd5d97cdc82aa3221c2137e6f3d0dcf6dbc3387b73611cf48478',
+        'hex'
+      )
+      const oneZeroV7 = Buffer.from(
+        '0432d31c222f8f6f0ef86f7c98d3a3335ead5bcd32abdd94289fe4d3091aa824bf5f3032f5892156e39ccd3d7915b9e1da2e6dac9e6f26e961118d14b8462e16610102030405060708090a0b0c0d0e0f1029620158fcd6c27d04938734e0e8fe4c226d7c1c96bc91a889f2017943593a70ccd73b085639f6fb7b0a7d6e28',
+        'hex'
+      )
+      // Ephemeral key 0x015b07 (88839) yields shared x = 00008b78... (2 leading zero bytes).
+      const twoZeroV6 = Buffer.from(
+        '04425e229a267fb3c73bd6b1d8388d6897cc29d643aaf223e9cc2e533e6bf8bf08f3d2a09523f038c11ececadbee05f1189aba24734631f107876e0128710fdcef1112131415161718191a1b1c1d1e1f20d23b05e62db89737c53595a1c0849b1c1c90348ccd86a66a9cae78146cf15df44169d07444a69ace82ba741395d3',
+        'hex'
+      )
+      // Ephemeral key 0x01 yields shared x = 4f355bdc... (no leading zero byte).
+      const controlV7 = Buffer.from(
+        '0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b82122232425262728292a2b2c2d2e2f309dd1fbb717dda3fa35c5c7817b085e430ca5d1a8c7dd6990c9d3eec20b4f4d9311c6f7a8685661d49ee6dc',
+        'hex'
+      )
+
+      it('decrypts a legacy 6.x ciphertext whose shared x has one leading zero byte', () => {
+        expect(bytesToUtf8(ECIES.Decrypt(privKey, oneZeroV6))).toEqual('legacy-1-zero')
+      })
+
+      it('decrypts a 7+ ciphertext whose shared x has one leading zero byte', () => {
+        expect(bytesToUtf8(ECIES.Decrypt(privKey, oneZeroV7))).toEqual('modern-1-zero')
+      })
+
+      it('decrypts a legacy 6.x ciphertext whose shared x has multiple leading zero bytes', () => {
+        expect(bytesToUtf8(ECIES.Decrypt(privKey, twoZeroV6))).toEqual('legacy-2-zeros')
+      })
+
+      it('decrypts a control ciphertext without leading zero bytes', () => {
+        expect(bytesToUtf8(ECIES.Decrypt(privKey, controlV7))).toEqual('control-msg')
+      })
+
+      it('rejects a wrong private key on both legacy and 7+ ciphertexts', () => {
+        expect(() => ECIES.Decrypt(wrongPrivKey, oneZeroV6)).toThrow('MAC mismatch')
+        expect(() => ECIES.Decrypt(wrongPrivKey, oneZeroV7)).toThrow('MAC mismatch')
+        expect(() => ECIES.Decrypt(wrongPrivKey, twoZeroV6)).toThrow('MAC mismatch')
+        expect(() => ECIES.Decrypt(wrongPrivKey, controlV7)).toThrow('MAC mismatch')
+      })
+    })
   })
 })
 
